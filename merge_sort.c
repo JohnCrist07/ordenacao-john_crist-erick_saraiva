@@ -6,7 +6,6 @@ typedef struct {
     unsigned long long movimentacoes;
     double tempo_ms;
 } Metricas;
-
 static void intercalar(int *v, int *aux, size_t esq, size_t meio, size_t dir, Metricas *m) {
     for (size_t k = esq; k <= dir; k++) {
         aux[k] = v[k];

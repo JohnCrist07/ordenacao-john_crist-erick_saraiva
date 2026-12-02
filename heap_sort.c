@@ -26,7 +26,6 @@ static void sift_down(int *v, size_t n, size_t raiz, Metricas *m) {
                 filho++;
             }
         }
-
         if (m) m->comparacoes++;
         if (v[filho] <= valor) {
             break;

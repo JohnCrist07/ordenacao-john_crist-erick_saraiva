@@ -42,7 +42,6 @@ static void quick_sort_rec(int *v, size_t esq, size_t dir, Metricas *m) {
                     break;
                 }
             }
-
             while (1) {
                 if (m) m->comparacoes++;
                 if (v[j] > pivo) {

@@ -1,0 +1,9 @@
+src/main.c:65:17: style: Local variable 'fim' shadows outer variable [shadowVariable]
+        clock_t fim = clock();
+                ^
+src/main.c:30:11: note: Shadowed declaration
+    char *fim;
+          ^
+src/main.c:65:17: note: Shadow variable
+        clock_t fim = clock();
+                ^

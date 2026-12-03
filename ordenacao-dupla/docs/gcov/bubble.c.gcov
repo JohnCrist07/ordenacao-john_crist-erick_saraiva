@@ -1,0 +1,33 @@
+        -:    0:Source:src/basicos/bubble.c
+        -:    1:/* src/basicos/bubble.c
+        -:    2: *  Implementação do algoritmo de ordenação bubble sort.
+        -:    3: */
+        -:    4:#include <stddef.h>
+        -:    5:#include "../algoritmos.h"
+        -:    6:
+       15:    7:void bubbleSort(int v[], int n, Metricas *m) {
+       15:    8:    if (v == NULL || n < 2) {
+        2:    9:        return;
+        -:   10:    }
+        -:   11:
+       13:   12:    size_t limite = (size_t)n - 1;
+        -:   13:
+    19977:   14:    while (limite > 0) {
+    19964:   15:        size_t ultima_troca = 0;
+        -:   16:
+100000264:   17:        for (size_t j = 0; j < limite; j++) {
+ 99980300:   18:            m->comparacoes++;
+        -:   19:
+ 99980300:   20:            if (v[j] > v[j + 1]) {
+ 75158913:   21:                int temp = v[j];
+ 75158913:   22:                v[j] = v[j + 1];
+ 75158913:   23:                v[j + 1] = temp;
+        -:   24:
+ 75158913:   25:                m->trocas++;
+ 75158913:   26:                ultima_troca = j;
+        -:   27:            }
+        -:   28:        }
+        -:   29:
+    19964:   30:        limite = ultima_troca;
+        -:   31:    }
+        -:   32:}

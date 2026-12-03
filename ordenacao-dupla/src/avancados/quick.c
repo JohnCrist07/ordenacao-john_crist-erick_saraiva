@@ -1,41 +1,43 @@
+/* src/avancados/quick.c
+ * Quick Sort com pivô por mediana de três, particionamento de Hoare
+ * e eliminação de recursão de cauda (recursão sempre na menor partição,
+ * garantindo profundidade de pilha O(log n)).
+ * Escolha do pivô: mediana entre v[esq], v[meio] e v[dir] para evitar
+ * degeneração O(n²) em entradas já ordenadas ou invertidas.
+ */
 #include <stddef.h>
-
-typedef struct {
-    unsigned long long comparacoes;
-    unsigned long long movimentacoes;
-    double tempo_ms;
-} Metricas;
+#include "../algoritmos.h"
 
 static inline void trocar(int *a, int *b, Metricas *m) {
     int temp = *a;
     *a = *b;
     *b = temp;
-    if (m) m->movimentacoes += 3;
+    m->trocas++;
 }
 
 static void quick_sort_rec(int *v, size_t esq, size_t dir, Metricas *m) {
     while (esq < dir) {
         size_t meio = esq + (dir - esq) / 2;
 
-        /* Ordenação dos três elementos (mediana de três) */
-        if (m) m->comparacoes++;
+        /* Escolha do pivô: mediana de três entre v[esq], v[meio] e v[dir] */
+        m->comparacoes++;
         if (v[meio] < v[esq]) trocar(&v[esq], &v[meio], m);
 
-        if (m) m->comparacoes++;
+        m->comparacoes++;
         if (v[dir] < v[esq]) trocar(&v[esq], &v[dir], m);
 
-        if (m) m->comparacoes++;
+        m->comparacoes++;
         if (v[dir] < v[meio]) trocar(&v[meio], &v[dir], m);
 
         int pivo = v[meio];
 
-        /* Particionamento de Hoare com índices seguros */
+        /* Particionamento de Hoare */
         size_t i = esq;
         size_t j = dir;
 
         while (1) {
             while (1) {
-                if (m) m->comparacoes++;
+                m->comparacoes++;
                 if (v[i] < pivo) {
                     i++;
                 } else {
@@ -43,7 +45,7 @@ static void quick_sort_rec(int *v, size_t esq, size_t dir, Metricas *m) {
                 }
             }
             while (1) {
-                if (m) m->comparacoes++;
+                m->comparacoes++;
                 if (v[j] > pivo) {
                     j--;
                 } else {
@@ -51,7 +53,9 @@ static void quick_sort_rec(int *v, size_t esq, size_t dir, Metricas *m) {
                 }
             }
 
-            if (i >= j) break;
+            if (i >= j) {
+                break;
+            }
 
             trocar(&v[i], &v[j], m);
             i++;
@@ -71,7 +75,9 @@ static void quick_sort_rec(int *v, size_t esq, size_t dir, Metricas *m) {
     }
 }
 
-void quick_sort(int *vetor, size_t n, Metricas *m) {
-    if (!vetor || n < 2) return;
-    quick_sort_rec(vetor, 0, n - 1, m);
+void quickSort(int v[], int n, Metricas *m) {
+    if (v == NULL || n < 2) {
+        return;
+    }
+    quick_sort_rec(v, 0, (size_t)n - 1, m);
 }

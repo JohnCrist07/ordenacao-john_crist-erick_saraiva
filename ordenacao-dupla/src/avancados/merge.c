@@ -1,15 +1,15 @@
+/* src/avancados/merge.c
+ * Merge Sort com alocação única de vetor auxiliar e atalho de pré-ordenação.
+ */
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include "../algoritmos.h"
 
-typedef struct {
-    unsigned long long comparacoes;
-    unsigned long long movimentacoes;
-    double tempo_ms;
-} Metricas;
 static void intercalar(int *v, int *aux, size_t esq, size_t meio, size_t dir, Metricas *m) {
     for (size_t k = esq; k <= dir; k++) {
         aux[k] = v[k];
-        if (m) m->movimentacoes++;
+        m->trocas++;
     }
 
     size_t i = esq;
@@ -18,32 +18,34 @@ static void intercalar(int *v, int *aux, size_t esq, size_t meio, size_t dir, Me
     for (size_t k = esq; k <= dir; k++) {
         if (i > meio) {
             v[k] = aux[j++];
-            if (m) m->movimentacoes++;
+            m->trocas++;
         } else if (j > dir) {
             v[k] = aux[i++];
-            if (m) m->movimentacoes++;
+            m->trocas++;
         } else {
-            if (m) m->comparacoes++;
-            if (aux[i] <= aux[j]) {
+            m->comparacoes++;
+            if (aux[i] <= aux[j]) { /* <= preserva estabilidade */
                 v[k] = aux[i++];
             } else {
                 v[k] = aux[j++];
             }
-            if (m) m->movimentacoes++;
+            m->trocas++;
         }
     }
 }
 
 static void merge_sort_rec(int *v, int *aux, size_t esq, size_t dir, Metricas *m) {
-    if (esq >= dir) return;
+    if (esq >= dir) {
+        return;
+    }
 
     size_t meio = esq + (dir - esq) / 2;
 
     merge_sort_rec(v, aux, esq, meio, m);
     merge_sort_rec(v, aux, meio + 1, dir, m);
 
-    /* Atalho de pré-ordenação */
-    if (m) m->comparacoes++;
+    /* Atalho de pré-ordenação: evita intercalar se metades já estiverem em ordem */
+    m->comparacoes++;
     if (v[meio] <= v[meio + 1]) {
         return;
     }
@@ -51,13 +53,19 @@ static void merge_sort_rec(int *v, int *aux, size_t esq, size_t dir, Metricas *m
     intercalar(v, aux, esq, meio, dir, m);
 }
 
-void merge_sort(int *vetor, size_t n, Metricas *m) {
-    if (!vetor || n < 2) return;
+void mergeSort(int v[], int n, Metricas *m) {
+    if (v == NULL || n < 2) {
+        return;
+    }
 
-    int *aux = malloc(n * sizeof(int));
-    if (!aux) return;
+    size_t tam = (size_t)n;
+    int *aux = malloc(tam * sizeof(int));
+    if (aux == NULL) {
+        fprintf(stderr, "Erro: falha ao alocar memória no mergeSort\n");
+        return;
+    }
 
-    merge_sort_rec(vetor, aux, 0, n - 1, m);
+    merge_sort_rec(v, aux, 0, tam - 1, m);
 
     free(aux);
 }

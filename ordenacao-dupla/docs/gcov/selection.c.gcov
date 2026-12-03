@@ -1,0 +1,58 @@
+        -:    0:Source:src/basicos/selection.c
+        -:    1:/* src/basicos/selection.c
+        -:    2: * Selection Sort bidirecional (Double Selection Sort).
+        -:    3: * Em cada passada identifica simultaneamente o menor e o maior elemento
+        -:    4: * do subvetor v[esq..dir] e os posiciona nas extremidades.
+        -:    5: */
+        -:    6:#include <stddef.h>
+        -:    7:#include "../algoritmos.h"
+        -:    8:
+    15011:    9:static void trocar(int *a, int *b, Metricas *m) {
+    15011:   10:    int tmp = *a;
+    15011:   11:    *a = *b;
+    15011:   12:    *b = tmp;
+    15011:   13:    m->trocas++;
+    15011:   14:}
+        -:   15:
+       15:   16:void selectionSort(int v[], int n, Metricas *m) {
+       15:   17:    if (v == NULL || n < 2) {
+        2:   18:        return;
+        -:   19:    }
+        -:   20:
+       13:   21:    size_t esq = 0;
+       13:   22:    size_t dir = (size_t)n - 1;
+        -:   23:
+    15034:   24:    while (esq < dir) {
+    15021:   25:        size_t min_idx = esq;
+    15021:   26:        size_t max_idx = esq;
+        -:   27:
+ 75015081:   28:        for (size_t i = esq + 1; i <= dir; i++) {
+ 75000060:   29:            m->comparacoes++;
+ 75000060:   30:            if (v[i] < v[min_idx]) {
+ 25036747:   31:                min_idx = i;
+        -:   32:            } else {
+        -:   33:                /* só compara com o máximo se não for novo mínimo */
+ 49963313:   34:                m->comparacoes++;
+ 49963313:   35:                if (v[i] > v[max_idx]) {
+ 25037601:   36:                    max_idx = i;
+        -:   37:                }
+        -:   38:            }
+        -:   39:        }
+        -:   40:
+    15021:   41:        if (min_idx != esq) {
+    10008:   42:            trocar(&v[esq], &v[min_idx], m);
+        -:   43:
+        -:   44:            /* se o maior estava em esq, foi movido para min_idx pela troca */
+    10008:   45:            if (max_idx == esq) {
+     5011:   46:                max_idx = min_idx;
+        -:   47:            }
+        -:   48:        }
+        -:   49:
+    15021:   50:        if (max_idx != dir) {
+     5003:   51:            trocar(&v[dir], &v[max_idx], m);
+        -:   52:        }
+        -:   53:
+    15021:   54:        esq++;
+    15021:   55:        dir--;
+        -:   56:    }
+        -:   57:}

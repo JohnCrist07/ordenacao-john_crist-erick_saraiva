@@ -1,0 +1,84 @@
+        -:    0:Source:src/avancados/quick.c
+        -:    1:/* src/avancados/quick.c
+        -:    2: * Quick Sort com pivô por mediana de três, particionamento de Hoare
+        -:    3: * e eliminação de recursão de cauda (recursão sempre na menor partição,
+        -:    4: * garantindo profundidade de pilha O(log n)).
+        -:    5: * Escolha do pivô: mediana entre v[esq], v[meio] e v[dir] para evitar
+        -:    6: * degeneração O(n²) em entradas já ordenadas ou invertidas.
+        -:    7: */
+        -:    8:#include <stddef.h>
+        -:    9:#include "../algoritmos.h"
+        -:   10:
+    41662:   11:static inline void trocar(int *a, int *b, Metricas *m) {
+    41662:   12:    int temp = *a;
+    41662:   13:    *a = *b;
+    41662:   14:    *b = temp;
+    41662:   15:    m->trocas++;
+    41662:   16:}
+        -:   17:
+    11932:   18:static void quick_sort_rec(int *v, size_t esq, size_t dir, Metricas *m) {
+    41958:   19:    while (esq < dir) {
+    30026:   20:        size_t meio = esq + (dir - esq) / 2;
+        -:   21:
+        -:   22:        /* Escolha do pivô: mediana de três entre v[esq], v[meio] e v[dir] */
+    30026:   23:        m->comparacoes++;
+    30026:   24:        if (v[meio] < v[esq]) trocar(&v[esq], &v[meio], m);
+        -:   25:
+    30026:   26:        m->comparacoes++;
+    30026:   27:        if (v[dir] < v[esq]) trocar(&v[esq], &v[dir], m);
+        -:   28:
+    30026:   29:        m->comparacoes++;
+    30026:   30:        if (v[dir] < v[meio]) trocar(&v[meio], &v[dir], m);
+        -:   31:
+    30026:   32:        int pivo = v[meio];
+        -:   33:
+        -:   34:        /* Particionamento de Hoare */
+    30026:   35:        size_t i = esq;
+    30026:   36:        size_t j = dir;
+        -:   37:
+    36630:   38:        while (1) {
+        -:   39:            while (1) {
+   220303:   40:                m->comparacoes++;
+   220303:   41:                if (v[i] < pivo) {
+   153647:   42:                    i++;
+        -:   43:                } else {
+    66656:   44:                    break;
+        -:   45:                }
+        -:   46:            }
+        -:   47:            while (1) {
+   237549:   48:                m->comparacoes++;
+   237549:   49:                if (v[j] > pivo) {
+   170893:   50:                    j--;
+        -:   51:                } else {
+    66656:   52:                    break;
+        -:   53:                }
+        -:   54:            }
+        -:   55:
+    66656:   56:            if (i >= j) {
+    30026:   57:                break;
+        -:   58:            }
+        -:   59:
+    36630:   60:            trocar(&v[i], &v[j], m);
+    36630:   61:            i++;
+    36630:   62:            j--;
+        -:   63:        }
+        -:   64:
+    30026:   65:        size_t p = j;
+        -:   66:
+        -:   67:        /* Eliminação de recursão de cauda: recursão sempre na menor metade */
+    30026:   68:        if (p - esq < dir - (p + 1)) {
+     2040:   69:            if (esq < p) quick_sort_rec(v, esq, p, m);
+     2040:   70:            esq = p + 1;
+        -:   71:        } else {
+    27986:   72:            if (p + 1 < dir) quick_sort_rec(v, p + 1, dir, m);
+    27986:   73:            dir = p;
+        -:   74:        }
+        -:   75:    }
+    11932:   76:}
+        -:   77:
+       13:   78:void quickSort(int v[], int n, Metricas *m) {
+       13:   79:    if (v == NULL || n < 2) {
+        2:   80:        return;
+        -:   81:    }
+       11:   82:    quick_sort_rec(v, 0, (size_t)n - 1, m);
+        -:   83:}

@@ -1,0 +1,72 @@
+        -:    0:Source:src/avancados/merge.c
+        -:    1:/* src/avancados/merge.c
+        -:    2: * Merge Sort com alocação única de vetor auxiliar e atalho de pré-ordenação.
+        -:    3: */
+        -:    4:#include <stddef.h>
+        -:    5:#include <stdio.h>
+        -:    6:#include <stdlib.h>
+        -:    7:#include "../algoritmos.h"
+        -:    8:
+    17094:    9:static void intercalar(int *v, int *aux, size_t esq, size_t meio, size_t dir, Metricas *m) {
+   277210:   10:    for (size_t k = esq; k <= dir; k++) {
+   260116:   11:        aux[k] = v[k];
+   260116:   12:        m->trocas++;
+        -:   13:    }
+        -:   14:
+    17094:   15:    size_t i = esq;
+    17094:   16:    size_t j = meio + 1;
+        -:   17:
+   277210:   18:    for (size_t k = esq; k <= dir; k++) {
+   260116:   19:        if (i > meio) {
+     2360:   20:            v[k] = aux[j++];
+     2360:   21:            m->trocas++;
+   257756:   22:        } else if (j > dir) {
+    76716:   23:            v[k] = aux[i++];
+    76716:   24:            m->trocas++;
+        -:   25:        } else {
+   181040:   26:            m->comparacoes++;
+   181040:   27:            if (aux[i] <= aux[j]) { /* <= preserva estabilidade */
+    57330:   28:                v[k] = aux[i++];
+        -:   29:            } else {
+   123710:   30:                v[k] = aux[j++];
+        -:   31:            }
+   181040:   32:            m->trocas++;
+        -:   33:        }
+        -:   34:    }
+    17094:   35:}
+        -:   36:
+    60063:   37:static void merge_sort_rec(int *v, int *aux, size_t esq, size_t dir, Metricas *m) {
+    60063:   38:    if (esq >= dir) {
+    30037:   39:        return;
+        -:   40:    }
+        -:   41:
+    30026:   42:    size_t meio = esq + (dir - esq) / 2;
+        -:   43:
+    30026:   44:    merge_sort_rec(v, aux, esq, meio, m);
+    30026:   45:    merge_sort_rec(v, aux, meio + 1, dir, m);
+        -:   46:
+        -:   47:    /* Atalho de pré-ordenação: evita intercalar se metades já estiverem em ordem */
+    30026:   48:    m->comparacoes++;
+    30026:   49:    if (v[meio] <= v[meio + 1]) {
+    12932:   50:        return;
+        -:   51:    }
+        -:   52:
+    17094:   53:    intercalar(v, aux, esq, meio, dir, m);
+        -:   54:}
+        -:   55:
+       13:   56:void mergeSort(int v[], int n, Metricas *m) {
+       13:   57:    if (v == NULL || n < 2) {
+        2:   58:        return;
+        -:   59:    }
+        -:   60:
+       11:   61:    size_t tam = (size_t)n;
+       11:   62:    int *aux = malloc(tam * sizeof(int));
+       11:   63:    if (aux == NULL) {
+    #####:   64:        fprintf(stderr, "Erro: falha ao alocar memória no mergeSort\n");
+    #####:   65:        return;
+        -:   66:    }
+        -:   67:
+       11:   68:    merge_sort_rec(v, aux, 0, tam - 1, m);
+        -:   69:
+       11:   70:    free(aux);
+        -:   71:}

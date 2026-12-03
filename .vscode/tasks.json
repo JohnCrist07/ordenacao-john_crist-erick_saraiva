@@ -1,0 +1,29 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "compilar ordenacao",
+            "type": "shell",
+            "command": "mingw32-make",
+            "args": ["all"],
+            "options": {
+                "cwd": "${workspaceFolder}/ordenacao-dupla"
+            },
+            "problemMatcher": "$gcc",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "testar ordenacao",
+            "type": "shell",
+            "command": "mingw32-make",
+            "args": ["test"],
+            "options": {
+                "cwd": "${workspaceFolder}/ordenacao-dupla"
+            },
+            "problemMatcher": "$gcc"
+        }
+    ]
+}

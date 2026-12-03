@@ -1,0 +1,50 @@
+        -:    0:Source:src/basicos/insertion.c
+        -:    1:/* src/basicos/insertion.c
+        -:    2: * Insertion Sort com busca binária (Binary Insertion Sort) e atalho de melhor caso.
+        -:    3: * Usa busca binária no prefixo ordenado para reduzir comparações a O(n log n),
+        -:    4: * mantendo estabilidade (<=) e melhor caso O(n) em vetores já ordenados.
+        -:    5: * Cada deslocamento de elemento conta como 1 movimentação em m->trocas.
+        -:    6: */
+        -:    7:#include <stddef.h>
+        -:    8:#include "../algoritmos.h"
+        -:    9:
+       15:   10:void insertionSort(int v[], int n, Metricas *m) {
+       15:   11:    if (v == NULL || n < 2) {
+        2:   12:        return;
+        -:   13:    }
+        -:   14:
+       13:   15:    size_t tam = (size_t)n;
+        -:   16:
+    30047:   17:    for (size_t i = 1; i < tam; i++) {
+    30034:   18:        int chave = v[i];
+        -:   19:
+        -:   20:        /* Atalho do melhor caso: já está na posição correta */
+    30034:   21:        m->comparacoes++;
+    30034:   22:        if (v[i - 1] <= chave) {
+    10024:   23:            continue;
+        -:   24:        }
+        -:   25:
+    20010:   26:        size_t esq = 0;
+    20010:   27:        size_t dir = i;
+        -:   28:
+   262689:   29:        while (esq < dir) {
+   242679:   30:            size_t meio = esq + (dir - esq) / 2;
+        -:   31:
+   242679:   32:            m->comparacoes++;
+   242679:   33:            if (v[meio] <= chave) {
+    58066:   34:                esq = meio + 1; /* iguais ficam à esquerda: estabilidade */
+        -:   35:            } else {
+   184613:   36:                dir = meio;
+        -:   37:            }
+        -:   38:        }
+        -:   39:
+    20010:   40:        size_t pos = esq;
+        -:   41:
+ 75178923:   42:        for (size_t j = i; j > pos; j--) {
+ 75158913:   43:            v[j] = v[j - 1];
+ 75158913:   44:            m->trocas++;
+        -:   45:        }
+        -:   46:
+    20010:   47:        v[pos] = chave;
+        -:   48:    }
+        -:   49:}

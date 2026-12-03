@@ -1,0 +1,57 @@
+        -:    0:Source:src/avancados/heap.c
+        -:    1:/* src/avancados/heap.c
+        -:    2: * Heap Sort com construção bottom-up de Floyd.
+        -:    3: */
+        -:    4:#include <stddef.h>
+        -:    5:#include "../algoritmos.h"
+        -:    6:
+    30026:    7:static inline void trocar(int *a, int *b, Metricas *m) {
+    30026:    8:    int temp = *a;
+    30026:    9:    *a = *b;
+    30026:   10:    *b = temp;
+    30026:   11:    m->trocas++;
+    30026:   12:}
+        -:   13:
+    45043:   14:static void sift_down(int *v, size_t n, size_t raiz, Metricas *m) {
+    45043:   15:    int valor = v[raiz];
+        -:   16:
+   387862:   17:    while (2 * raiz + 1 < n) {
+   353372:   18:        size_t filho = 2 * raiz + 1;
+        -:   19:
+   353372:   20:        if (filho + 1 < n) {
+   353182:   21:            m->comparacoes++;
+   353182:   22:            if (v[filho + 1] > v[filho]) {
+   168023:   23:                filho++;
+        -:   24:            }
+        -:   25:        }
+   353372:   26:        m->comparacoes++;
+   353372:   27:        if (v[filho] <= valor) {
+    10553:   28:            break;
+        -:   29:        }
+        -:   30:
+   342819:   31:        v[raiz] = v[filho];
+   342819:   32:        m->trocas++;
+   342819:   33:        raiz = filho;
+        -:   34:    }
+        -:   35:
+    45043:   36:    v[raiz] = valor;
+    45043:   37:}
+        -:   38:
+       13:   39:void heapSort(int v[], int n, Metricas *m) {
+       13:   40:    if (v == NULL || n < 2) {
+        2:   41:        return;
+        -:   42:    }
+        -:   43:
+       11:   44:    size_t tam = (size_t)n;
+        -:   45:
+        -:   46:    /* Construção do Max-Heap (Bottom-Up de Floyd) */
+    15028:   47:    for (size_t i = tam / 2; i > 0; i--) {
+    15017:   48:        sift_down(v, tam, i - 1, m);
+        -:   49:    }
+        -:   50:
+        -:   51:    /* Extração ordenada */
+    30037:   52:    for (size_t fim = tam - 1; fim > 0; fim--) {
+    30026:   53:        trocar(&v[0], &v[fim], m);
+    30026:   54:        sift_down(v, fim, 0, m);
+        -:   55:    }
+        -:   56:}
